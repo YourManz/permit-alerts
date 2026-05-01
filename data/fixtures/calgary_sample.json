@@ -1,0 +1,26 @@
+[
+  {
+    "permitnum": "BP2024-12345",
+    "originaladd": "123 Main St SW",
+    "originalcity": "T2P 1A1",
+    "workclassgroup": "New Construction",
+    "landuse": "Residential",
+    "statuscurrent": "Issued",
+    "issueddate": "2024-11-01T00:00:00.000",
+    "description": "New single family dwelling",
+    "contractorname": "ABC Builders Ltd",
+    "estprojectcost": "450000"
+  },
+  {
+    "permitnum": "BP2024-12346",
+    "originaladd": "456 Centre St N",
+    "originalcity": "T2E 2Z1",
+    "workclassgroup": "Renovation",
+    "landuse": "Commercial",
+    "statuscurrent": "Issued",
+    "issueddate": "2024-11-02T00:00:00.000",
+    "description": "Interior renovation - office space",
+    "contractorname": "XYZ Renovations",
+    "estprojectcost": "85000"
+  }
+]

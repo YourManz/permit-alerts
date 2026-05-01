@@ -1,0 +1,10 @@
+.env
+data/permits.db
+data/*.db
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+dist/
+*.egg-info/
+.venv/

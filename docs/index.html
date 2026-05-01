@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PermitWatch — Canadian Building Permit Intelligence</title>
+  <meta name="description" content="Weekly building permit alerts for Calgary, Edmonton, and Vancouver. Be first to know when construction starts in your area.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Barlow:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0D0E12;
+      --bg-card:    #13151C;
+      --bg-raised:  #1A1D27;
+      --border:     #252933;
+      --border-dim: #1C1F28;
+      --amber:      #C8860A;
+      --amber-light:#E09B18;
+      --amber-dim:  rgba(200,134,10,0.12);
+      --amber-glow: rgba(200,134,10,0.06);
+      --text:       #EDE8E0;
+      --text-dim:   #8A8A96;
+      --text-muted: #52535C;
+      --green:      #2E6B4F;
+      --green-light:#3D9668;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ─────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      height: 64px;
+      background: rgba(13,14,18,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .nav-logo-mark {
+      width: 28px; height: 28px;
+      background: var(--amber);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      flex-shrink: 0;
+    }
+    .nav-logo-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-dim);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: var(--amber);
+      color: #0D0E12;
+      font-family: 'Barlow', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-nav:hover { background: var(--amber-light); transform: translateY(-1px); }
+
+    /* ─── HERO ────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 50%, rgba(200,134,10,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 75% 20%, rgba(200,134,10,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 48px 80px 80px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .hero-eyebrow-dot {
+      width: 6px; height: 6px;
+      background: var(--green-light);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.7); }
+    }
+    .hero-eyebrow span {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green-light);
+    }
+
+    .hero-headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(52px, 5.5vw, 80px);
+      font-weight: 300;
+      line-height: 1.05;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .hero-headline em {
+      font-style: italic;
+      color: var(--amber);
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      font-weight: 300;
+      color: var(--text-dim);
+      max-width: 420px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      background: var(--amber);
+      color: #0D0E12;
+      font-family: 'Barlow', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      background: var(--amber-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(200,134,10,0.3);
+    }
+    .btn-primary svg { transition: transform 0.2s; }
+    .btn-primary:hover svg { transform: translateX(3px); }
+
+    .hero-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ─── PERMIT FEED ─────────────────────────────────── */
+    .hero-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 80px 80px 40px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .feed-terminal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feed-terminal::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    }
+
+    .feed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .feed-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--amber);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .feed-live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--green-light);
+      letter-spacing: 0.06em;
+    }
+    .feed-live-dot {
+      width: 5px; height: 5px;
+      background: var(--green-light);
+      border-radius: 50%;
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+
+    .feed-cols {
+      display: grid;
+      grid-template-columns: 90px 1fr 80px 70px;
+      padding: 8px 20px;
+      border-bottom: 1px solid var(--border-dim);
+      gap: 8px;
+    }
+    .feed-col-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .feed-viewport {
+      height: 320px;
+      overflow: hidden;
+      position: relative;
+    }
+    .feed-viewport::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 80px;
+      background: linear-gradient(transparent, var(--bg-card));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .feed-scroll {
+      animation: scroll-up 28s linear infinite;
+    }
+    @keyframes scroll-up {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+
+    .feed-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 80px 70px;
+      padding: 9px 20px;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-dim);
+      transition: background 0.15s;
+    }
+    .feed-row:hover { background: var(--bg-raised); }
+    .feed-row.new {
+      animation: row-flash 1s ease-out;
+    }
+    @keyframes row-flash {
+      0% { background: var(--amber-dim); }
+      100% { background: transparent; }
+    }
+
+    .feed-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      align-self: center;
+    }
+    .feed-cell.city {
+      color: var(--amber);
+      font-weight: 500;
+    }
+    .feed-cell.type {
+      color: var(--text);
+      font-size: 10px;
+    }
+    .feed-cell.value {
+      color: var(--green-light);
+      text-align: right;
+    }
+    .feed-cell.date {
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    .feed-footer {
+      padding: 10px 20px;
+      border-top: 1px solid var(--border-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .feed-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .feed-count span {
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    /* ─── STATS STRIP ─────────────────────────────────── */
+    .stats-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat-item {
+      padding: 32px 40px;
+      border-right: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--amber);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .stat-item:hover::before { transform: scaleX(1); }
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 42px;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-value em {
+      font-style: italic;
+      color: var(--amber);
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ─── HOW IT WORKS ────────────────────────────────── */
+    .section {
+      padding: 100px 80px;
+      position: relative;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .section-label-line {
+      width: 32px;
+      height: 1px;
+      background: var(--amber);
+    }
+    .section-label span {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 3.5vw, 52px);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--text);
+      max-width: 540px;
+      margin-bottom: 64px;
+    }
+    .section-title em {
+      font-style: italic;
+      color: var(--amber);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      padding: 40px 36px;
+      position: relative;
+      border: 1px solid var(--border-dim);
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .step-card:hover { border-color: var(--border); }
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--amber);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .step-card:hover::before { transform: scaleX(1); }
+
+    .step-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 72px;
+      font-weight: 300;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 24px;
+      transition: color 0.3s;
+    }
+    .step-card:hover .step-number { color: var(--amber-dim); }
+
+    .step-icon {
+      width: 44px; height: 44px;
+      background: var(--amber-dim);
+      border: 1px solid rgba(200,134,10,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .step-icon svg { width: 20px; height: 20px; stroke: var(--amber); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+    .step-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .step-desc {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--text-dim);
+      line-height: 1.75;
+    }
+
+    /* ─── PRICING ─────────────────────────────────────── */
+    .pricing-section {
+      padding: 100px 80px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .pricing-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%; right: 0; bottom: 0;
+      background: radial-gradient(ellipse 60% 80% at 100% 50%, rgba(200,134,10,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 840px;
+    }
+
+    .price-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 40px;
+      position: relative;
+      transition: border-color 0.3s, transform 0.2s;
+    }
+    .price-card:hover {
+      border-color: rgba(200,134,10,0.3);
+      transform: translateY(-3px);
+    }
+    .price-card.featured {
+      border-color: var(--amber);
+      background: #0F1016;
+    }
+    .price-card.featured::before {
+      content: 'MOST POPULAR';
+      position: absolute;
+      top: -1px; right: 24px;
+      background: var(--amber);
+      color: #0D0E12;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 4px 10px;
+    }
+
+    .price-tier {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .price-card.featured .price-tier { color: var(--amber); }
+
+    .price-amount {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .price-currency {
+      font-family: 'Barlow', sans-serif;
+      font-size: 20px;
+      font-weight: 300;
+      color: var(--text-dim);
+      padding-top: 8px;
+    }
+    .price-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 60px;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1;
+    }
+    .price-period {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .price-divider {
+      height: 1px;
+      background: var(--border-dim);
+      margin-bottom: 24px;
+    }
+
+    .price-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .price-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--text-dim);
+    }
+    .price-features li svg {
+      width: 16px; height: 16px;
+      stroke: var(--amber);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 24px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: 'Barlow', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .btn-outline:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-glow);
+    }
+    .btn-filled {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 24px;
+      background: var(--amber);
+      color: #0D0E12;
+      border: 1px solid var(--amber);
+      font-family: 'Barlow', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+    .btn-filled:hover {
+      background: var(--amber-light);
+      box-shadow: 0 6px 20px rgba(200,134,10,0.35);
+      transform: translateY(-1px);
+    }
+
+    /* ─── WAITLIST ─────────────────────────────────────── */
+    .waitlist-section {
+      padding: 100px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .waitlist-left .section-title {
+      margin-bottom: 20px;
+    }
+    .waitlist-desc {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-dim);
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    .cities-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .city-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+    }
+    .city-tag-dot {
+      width: 6px; height: 6px;
+      background: var(--green-light);
+      border-radius: 50%;
+    }
+
+    .waitlist-form-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .waitlist-form-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--amber), transparent);
+    }
+
+    .form-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .form-subtitle {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--amber);
+    }
+    .form-input::placeholder { color: var(--text-muted); }
+
+    .form-select-wrap {
+      position: relative;
+    }
+    .form-select-wrap::after {
+      content: '▾';
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--amber);
+      color: #0D0E12;
+      border: none;
+      font-family: 'Barlow', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+    .btn-submit:hover {
+      background: var(--amber-light);
+      box-shadow: 0 6px 20px rgba(200,134,10,0.35);
+      transform: translateY(-1px);
+    }
+
+    .form-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 14px;
+      line-height: 1.6;
+    }
+
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 24px 0;
+    }
+    .form-success-icon {
+      width: 48px; height: 48px;
+      background: rgba(46,107,79,0.15);
+      border: 1px solid var(--green);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .form-success-icon svg {
+      width: 22px; height: 22px;
+      stroke: var(--green-light);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .form-success h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .form-success p {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    /* ─── FOOTER ──────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .footer-logo-mark {
+      width: 22px; height: 22px;
+      background: var(--amber);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      opacity: 0.7;
+    }
+    .footer-logo-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--text-dim);
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-links a {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--text-dim); }
+
+    /* ─── SCROLL ANIMATIONS ───────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ─── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding-top: 64px; }
+      .hero-left { padding: 60px 24px 40px; }
+      .hero-right { padding: 0 24px 60px; }
+      .section { padding: 64px 24px; }
+      .pricing-section { padding: 64px 24px; }
+      .waitlist-section { padding: 64px 24px; grid-template-columns: 1fr; gap: 48px; }
+      .steps-grid { grid-template-columns: 1fr; gap: 2px; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .stats-strip { grid-template-columns: 1fr 1fr; }
+      .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+      footer { flex-direction: column; gap: 20px; padding: 32px 24px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark"></div>
+    <span class="nav-logo-text">PermitWatch</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#waitlist">Cities</a></li>
+  </ul>
+  <a href="#waitlist" class="btn-nav">
+    Join Waitlist
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-dot"></div>
+      <span>Live permit monitoring — Calgary · Edmonton · Vancouver</span>
+    </div>
+    <h1 class="hero-headline">
+      Know about<br><em>new builds</em><br>before your<br>competition does.
+    </h1>
+    <p class="hero-sub">
+      PermitWatch scans Canadian city permit databases daily and delivers a curated digest every week — matched to your city, postal codes, and trade.
+    </p>
+    <div class="hero-cta-group">
+      <a href="#waitlist" class="btn-primary">
+        Join the Waitlist
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <span class="hero-note">No credit card required &nbsp;·&nbsp; Free while in beta</span>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="feed-terminal">
+      <div class="feed-header">
+        <span class="feed-title">permit_feed.live</span>
+        <span class="feed-live"><span class="feed-live-dot"></span>LIVE</span>
+      </div>
+      <div class="feed-cols">
+        <span class="feed-col-label">City</span>
+        <span class="feed-col-label">Address</span>
+        <span class="feed-col-label">Value</span>
+        <span class="feed-col-label">Date</span>
+      </div>
+      <div class="feed-viewport">
+        <div class="feed-scroll" id="feed">
+          <!-- Rows injected by JS, duplicated for seamless loop -->
+        </div>
+      </div>
+      <div class="feed-footer">
+        <span class="feed-count">Tracking <span>3</span> cities · <span id="permit-count">2,847</span> permits this month</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-item reveal">
+    <div class="stat-value">3</div>
+    <div class="stat-label">Cities monitored</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <div class="stat-value"><em>Daily</em></div>
+    <div class="stat-label">Database syncs</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <div class="stat-value">500<em>+</em></div>
+    <div class="stat-label">Permits per week</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <div class="stat-value">24<em>h</em></div>
+    <div class="stat-label">Max data latency</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how-it-works">
+  <div class="section-label">
+    <div class="section-label-line"></div>
+    <span>How it works</span>
+  </div>
+  <h2 class="section-title">
+    From city database<br>to your <em>inbox</em> — automatically.
+  </h2>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-number">01</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      </div>
+      <h3 class="step-title">We scan city databases daily</h3>
+      <p class="step-desc">PermitWatch connects directly to Calgary, Edmonton, and Vancouver's open data portals — pulling every new permit filed, updated within 24 hours of issuance.</p>
+    </div>
+    <div class="step-card reveal reveal-delay-1">
+      <div class="step-number">02</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      </div>
+      <h3 class="step-title">Filtered to your exact coverage area</h3>
+      <p class="step-desc">Set your city, postal code prefixes, and permit types. Only permits that match your criteria land in your digest — no noise, no irrelevant projects.</p>
+    </div>
+    <div class="step-card reveal reveal-delay-2">
+      <div class="step-number">03</div>
+      <div class="step-icon">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
+      <h3 class="step-title">Weekly digest lands in your inbox</h3>
+      <p class="step-desc">Every Monday morning, a clean summary of new permits — address, type, estimated value, and permit number. Pro subscribers get instant alerts within the hour.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div class="section-label">
+    <div class="section-label-line"></div>
+    <span>Pricing</span>
+  </div>
+  <h2 class="section-title">
+    One job closed pays<br>for <em>years</em> of subscription.
+  </h2>
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-tier">Basic</div>
+      <div class="price-amount">
+        <span class="price-currency">$</span>
+        <span class="price-number">79</span>
+      </div>
+      <div class="price-period">CAD / month</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          1 city (Calgary, Edmonton, or Vancouver)
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Up to 3 postal code prefixes
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Weekly Monday morning digest
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          All permit types included
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Cancel anytime
+        </li>
+      </ul>
+      <a href="#waitlist" class="btn-outline">Join Waitlist</a>
+    </div>
+    <div class="price-card featured reveal reveal-delay-1">
+      <div class="price-tier">Pro</div>
+      <div class="price-amount">
+        <span class="price-currency">$</span>
+        <span class="price-number">149</span>
+      </div>
+      <div class="price-period">CAD / month</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          3 cities (all Canadian markets)
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Unlimited postal code prefixes
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Instant alerts within 1 hour of filing
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Filter by permit type &amp; value
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          CSV export for your team
+        </li>
+      </ul>
+      <a href="#waitlist" class="btn-filled">Join Waitlist</a>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section class="waitlist-section" id="waitlist">
+  <div class="waitlist-left">
+    <div class="section-label">
+      <div class="section-label-line"></div>
+      <span>Early Access</span>
+    </div>
+    <h2 class="section-title reveal">
+      Be first in<br>your <em>city.</em>
+    </h2>
+    <p class="waitlist-desc reveal">
+      PermitWatch is launching soon. Join the waitlist and get free access during beta — plus a locked-in rate when we go live.
+    </p>
+    <div class="cities-list reveal">
+      <span class="city-tag"><span class="city-tag-dot"></span>Calgary, AB</span>
+      <span class="city-tag"><span class="city-tag-dot"></span>Edmonton, AB</span>
+      <span class="city-tag"><span class="city-tag-dot"></span>Vancouver, BC</span>
+      <span class="city-tag" style="opacity:0.4; border-style: dashed;">More coming</span>
+    </div>
+  </div>
+
+  <div class="waitlist-form-box reveal">
+    <h3 class="form-title">Join the waitlist</h3>
+    <p class="form-subtitle">We'll notify you when your city goes live.</p>
+
+    <form id="waitlist-form" action="https://formspree.io/f/YOUR_FORMSPREE_ID" method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="fname">First name</label>
+          <input class="form-input" type="text" id="fname" name="first_name" placeholder="Ian" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lname">Last name</label>
+          <input class="form-input" type="text" id="lname" name="last_name" placeholder="McTavish" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Work email</label>
+        <input class="form-input" type="email" id="email" name="email" placeholder="ian@acmecontracting.ca" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="city">City</label>
+          <div class="form-select-wrap">
+            <select class="form-select" id="city" name="city" required>
+              <option value="" disabled selected>Select city</option>
+              <option value="calgary">Calgary</option>
+              <option value="edmonton">Edmonton</option>
+              <option value="vancouver">Vancouver</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="role">Your role</label>
+          <div class="form-select-wrap">
+            <select class="form-select" id="role" name="role" required>
+              <option value="" disabled selected>Select role</option>
+              <option value="gc">General Contractor</option>
+              <option value="sub">Subcontractor</option>
+              <option value="supplier">Material Supplier</option>
+              <option value="investor">Real Estate Investor</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit">
+        Reserve My Spot &nbsp;→
+      </button>
+      <p class="form-note">Free during beta &nbsp;·&nbsp; No spam &nbsp;·&nbsp; Unsubscribe anytime</p>
+    </form>
+
+    <div class="form-success" id="form-success">
+      <div class="form-success-icon">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3>You're on the list.</h3>
+      <p>We'll reach out when PermitWatch launches in your city.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">
+    <div class="footer-logo-mark"></div>
+    <span class="footer-logo-text">PermitWatch</span>
+  </a>
+  <span class="footer-copy">© 2026 PermitWatch. Built in Canada.</span>
+  <div class="footer-links">
+    <a href="mailto:hello@permitwatch.ca">Contact</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+</footer>
+
+<script>
+  // ─── PERMIT FEED DATA ──────────────────────────────────────────
+  const permits = [
+    { city: 'CGY', address: '1847 17 Ave SW', type: 'New Construction', value: '$842,000', date: '2026-04-29' },
+    { city: 'EDM', address: '9823 Jasper Ave', type: 'Renovation', value: '$120,000', date: '2026-04-29' },
+    { city: 'VAN', address: '2345 W 4th Ave', type: 'New Construction', value: '$2,100,000', date: '2026-04-29' },
+    { city: 'CGY', address: '342 Bow Trail SW', type: 'Electrical', value: '$18,500', date: '2026-04-28' },
+    { city: 'VAN', address: '1120 Robson St', type: 'Commercial Reno', value: '$450,000', date: '2026-04-28' },
+    { city: 'EDM', address: '4401 Calgary Trail', type: 'New Construction', value: '$3,200,000', date: '2026-04-28' },
+    { city: 'CGY', address: '712 Memorial Dr NE', type: 'Demolition', value: '—', date: '2026-04-27' },
+    { city: 'VAN', address: '3312 Cambie St', type: 'Plumbing', value: '$9,200', date: '2026-04-27' },
+    { city: 'CGY', address: '2901 Macleod Trail S', type: 'New Construction', value: '$1,760,000', date: '2026-04-27' },
+    { city: 'EDM', address: '7712 Whitemud Dr', type: 'Renovation', value: '$67,000', date: '2026-04-26' },
+    { city: 'VAN', address: '895 W Georgia St', type: 'New Construction', value: '$18,400,000', date: '2026-04-26' },
+    { city: 'CGY', address: '516 Centre St N', type: 'Electrical', value: '$22,000', date: '2026-04-26' },
+    { city: 'EDM', address: '10115 104 Ave', type: 'Commercial Reno', value: '$280,000', date: '2026-04-25' },
+    { city: 'VAN', address: '1455 Howe St', type: 'New Construction', value: '$6,500,000', date: '2026-04-25' },
+    { city: 'CGY', address: '188 8 Ave SW', type: 'Renovation', value: '$195,000', date: '2026-04-25' },
+  ];
+
+  function buildRows(items) {
+    return items.map(p => `
+      <div class="feed-row">
+        <span class="feed-cell city">${p.city}</span>
+        <span class="feed-cell type">${p.address}</span>
+        <span class="feed-cell value">${p.value}</span>
+        <span class="feed-cell date">${p.date.slice(5)}</span>
+      </div>
+    `).join('');
+  }
+
+  const feed = document.getElementById('feed');
+  // Duplicate for seamless looping
+  feed.innerHTML = buildRows(permits) + buildRows(permits);
+
+  // ─── SCROLL REVEAL ─────────────────────────────────────────────
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ─── FORM SUBMISSION ────────────────────────────────────────────
+  const form = document.getElementById('waitlist-form');
+  const successEl = document.getElementById('form-success');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('.btn-submit');
+    btn.textContent = 'Submitting…';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        form.style.display = 'none';
+        successEl.style.display = 'block';
+      } else {
+        btn.textContent = 'Try again';
+        btn.disabled = false;
+      }
+    } catch {
+      btn.textContent = 'Try again';
+      btn.disabled = false;
+    }
+  });
+
+  // ─── ANIMATED PERMIT COUNTER ────────────────────────────────────
+  function animateCount(el, target, duration) {
+    let start = 0;
+    const step = (ts) => {
+      if (!start) start = ts;
+      const progress = Math.min((ts - start) / duration, 1);
+      el.textContent = Math.floor(progress * target).toLocaleString();
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  const countEl = document.getElementById('permit-count');
+  animateCount(countEl, 2847, 1800);
+</script>
+</body>
+</html>

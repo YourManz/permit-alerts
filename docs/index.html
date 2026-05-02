@@ -15,6 +15,7 @@
       --bg:         #0D0E12;
       --bg-card:    #13151C;
       --bg-raised:  #1A1D27;
+      --bg-featured:#0F1016;
       --border:     #252933;
       --border-dim: #1C1F28;
       --amber:      #C8860A;
@@ -23,7 +24,7 @@
       --amber-glow: rgba(200,134,10,0.06);
       --text:       #EDE8E0;
       --text-dim:   #8A8A96;
-      --text-muted: #52535C;
+      --text-muted: #7A7B87;
       --green:      #2E6B4F;
       --green-light:#3D9668;
     }
@@ -39,6 +40,19 @@
       overflow-x: hidden;
     }
 
+    /* ─── GLOBAL FOCUS ────────────────────────────────── */
+    :focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+    }
+    .btn-primary:focus-visible,
+    .btn-nav:focus-visible,
+    .btn-filled:focus-visible,
+    .btn-submit:focus-visible,
+    .btn-outline:focus-visible {
+      outline-offset: 2px;
+    }
+
     /* ─── NAV ─────────────────────────────────────────── */
     nav {
       position: fixed;
@@ -52,6 +66,7 @@
       background: rgba(13,14,18,0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-dim);
+      transform: translateZ(0);
     }
 
     .nav-logo {
@@ -88,6 +103,7 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       transition: color 0.2s;
+      padding: 4px 0;
     }
     .nav-links a:hover { color: var(--text); }
 
@@ -95,9 +111,10 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 20px;
+      padding: 0 20px;
+      min-height: 44px;
       background: var(--amber);
-      color: #0D0E12;
+      color: var(--bg);
       font-family: 'Barlow', sans-serif;
       font-size: 13px;
       font-weight: 700;
@@ -109,6 +126,64 @@
       transition: background 0.2s, transform 0.1s;
     }
     .btn-nav:hover { background: var(--amber-light); transform: translateY(-1px); }
+
+    /* ─── HAMBURGER ───────────────────────────────────── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      padding: 10px 8px;
+      cursor: pointer;
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+    }
+    .nav-hamburger[aria-expanded="true"] span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .nav-hamburger[aria-expanded="true"] span:nth-child(2) {
+      opacity: 0;
+    }
+    .nav-hamburger[aria-expanded="true"] span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* ─── MOBILE NAV DRAWER ───────────────────────────── */
+    .nav-mobile {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0; right: 0;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px 16px;
+      flex-direction: column;
+      z-index: 99;
+    }
+    .nav-mobile.open { display: flex; }
+    .nav-mobile-link {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-dim);
+      text-decoration: none;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-dim);
+      letter-spacing: 0.04em;
+      display: block;
+      transition: color 0.2s;
+    }
+    .nav-mobile-link:last-child { border-bottom: none; }
+    .nav-mobile-link:hover { color: var(--text); }
 
     /* ─── HERO ────────────────────────────────────────── */
     .hero {
@@ -198,7 +273,7 @@
       gap: 10px;
       padding: 14px 28px;
       background: var(--amber);
-      color: #0D0E12;
+      color: var(--bg);
       font-family: 'Barlow', sans-serif;
       font-size: 14px;
       font-weight: 700;
@@ -402,7 +477,7 @@
       background: var(--amber);
       transform: scaleX(0);
       transform-origin: left;
-      transition: transform 0.4s ease;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .stat-item:hover::before { transform: scaleX(1); }
     .stat-value {
@@ -487,7 +562,7 @@
       background: var(--amber);
       transform: scaleX(0);
       transform-origin: left;
-      transition: transform 0.4s ease;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .step-card:hover::before { transform: scaleX(1); }
 
@@ -564,14 +639,14 @@
     }
     .price-card.featured {
       border-color: var(--amber);
-      background: #0F1016;
+      background: var(--bg-featured);
     }
     .price-card.featured::before {
       content: 'MOST POPULAR';
       position: absolute;
       top: -1px; right: 24px;
       background: var(--amber);
-      color: #0D0E12;
+      color: var(--bg);
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.14em;
@@ -678,7 +753,7 @@
       width: 100%;
       padding: 13px 24px;
       background: var(--amber);
-      color: #0D0E12;
+      color: var(--bg);
       border: 1px solid var(--amber);
       font-family: 'Barlow', sans-serif;
       font-size: 13px;
@@ -724,7 +799,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 14px;
+      padding: 10px 14px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       font-family: 'JetBrains Mono', monospace;
@@ -819,7 +894,7 @@
       width: 100%;
       padding: 14px;
       background: var(--amber);
-      color: #0D0E12;
+      color: var(--bg);
       border: none;
       font-family: 'Barlow', sans-serif;
       font-size: 13px;
@@ -921,6 +996,7 @@
       color: var(--text-muted);
       text-decoration: none;
       transition: color 0.2s;
+      padding: 4px 0;
     }
     .footer-links a:hover { color: var(--text-dim); }
 
@@ -928,7 +1004,7 @@
     .reveal {
       opacity: 0;
       transform: translateY(24px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .reveal.visible {
       opacity: 1;
@@ -938,10 +1014,22 @@
     .reveal-delay-2 { transition-delay: 0.2s; }
     .reveal-delay-3 { transition-delay: 0.3s; }
 
-    /* ─── RESPONSIVE ──────────────────────────────────── */
+    /* ─── RESPONSIVE: TABLET ──────────────────────────── */
+    @media (max-width: 1100px) {
+      nav { padding: 0 32px; }
+      .hero-left { padding: 80px 32px 80px 48px; }
+      .hero-right { padding: 80px 48px 80px 24px; }
+      .section { padding: 80px 48px; }
+      .pricing-section { padding: 80px 48px; }
+      .waitlist-section { padding: 80px 48px; gap: 48px; }
+      footer { padding: 40px 48px; }
+    }
+
+    /* ─── RESPONSIVE: MOBILE ──────────────────────────── */
     @media (max-width: 900px) {
       nav { padding: 0 24px; }
       .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
       .hero { grid-template-columns: 1fr; padding-top: 64px; }
       .hero-left { padding: 60px 24px 40px; }
       .hero-right { padding: 0 24px 60px; }
@@ -954,14 +1042,28 @@
       .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
       footer { flex-direction: column; gap: 20px; padding: 32px 24px; text-align: center; }
     }
+
+    /* ─── REDUCED MOTION ──────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .feed-scroll { animation: none; }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
   </style>
 </head>
 <body>
 
 <!-- NAV -->
-<nav>
+<nav aria-label="Main navigation">
   <a href="#" class="nav-logo">
-    <div class="nav-logo-mark"></div>
+    <div class="nav-logo-mark" aria-hidden="true"></div>
     <span class="nav-logo-text">PermitWatch</span>
   </a>
   <ul class="nav-links">
@@ -969,17 +1071,27 @@
     <li><a href="#pricing">Pricing</a></li>
     <li><a href="#waitlist">Cities</a></li>
   </ul>
+  <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-mobile">
+    <span></span><span></span><span></span>
+  </button>
   <a href="#waitlist" class="btn-nav">
     Join Waitlist
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
   </a>
+</nav>
+
+<!-- MOBILE NAV DRAWER -->
+<nav class="nav-mobile" id="nav-mobile" aria-label="Mobile navigation" aria-hidden="true">
+  <a href="#how-it-works" class="nav-mobile-link">How it works</a>
+  <a href="#pricing" class="nav-mobile-link">Pricing</a>
+  <a href="#waitlist" class="nav-mobile-link">Cities</a>
 </nav>
 
 <!-- HERO -->
 <section class="hero">
   <div class="hero-left">
     <div class="hero-eyebrow">
-      <div class="hero-eyebrow-dot"></div>
+      <div class="hero-eyebrow-dot" aria-hidden="true"></div>
       <span>Live permit monitoring — Calgary · Edmonton · Vancouver</span>
     </div>
     <h1 class="hero-headline">
@@ -991,26 +1103,26 @@
     <div class="hero-cta-group">
       <a href="#waitlist" class="btn-primary">
         Join the Waitlist
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
       <span class="hero-note">No credit card required &nbsp;·&nbsp; Free while in beta</span>
     </div>
   </div>
 
   <div class="hero-right">
-    <div class="feed-terminal">
+    <div class="feed-terminal" role="region" aria-label="Live permit feed">
       <div class="feed-header">
         <span class="feed-title">permit_feed.live</span>
-        <span class="feed-live"><span class="feed-live-dot"></span>LIVE</span>
+        <span class="feed-live"><span class="feed-live-dot" aria-hidden="true"></span>LIVE</span>
       </div>
-      <div class="feed-cols">
+      <div class="feed-cols" aria-hidden="true">
         <span class="feed-col-label">City</span>
         <span class="feed-col-label">Address</span>
         <span class="feed-col-label">Value</span>
         <span class="feed-col-label">Date</span>
       </div>
       <div class="feed-viewport">
-        <div class="feed-scroll" id="feed">
+        <div class="feed-scroll" id="feed" aria-hidden="true">
           <!-- Rows injected by JS, duplicated for seamless loop -->
         </div>
       </div>
@@ -1044,7 +1156,7 @@
 <!-- HOW IT WORKS -->
 <section class="section" id="how-it-works">
   <div class="section-label">
-    <div class="section-label-line"></div>
+    <div class="section-label-line" aria-hidden="true"></div>
     <span>How it works</span>
   </div>
   <h2 class="section-title">
@@ -1052,24 +1164,24 @@
   </h2>
   <div class="steps-grid">
     <div class="step-card reveal">
-      <div class="step-number">01</div>
-      <div class="step-icon">
+      <div class="step-number" aria-hidden="true">01</div>
+      <div class="step-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
       </div>
       <h3 class="step-title">We scan city databases daily</h3>
       <p class="step-desc">PermitWatch connects directly to Calgary, Edmonton, and Vancouver's open data portals — pulling every new permit filed, updated within 24 hours of issuance.</p>
     </div>
     <div class="step-card reveal reveal-delay-1">
-      <div class="step-number">02</div>
-      <div class="step-icon">
+      <div class="step-number" aria-hidden="true">02</div>
+      <div class="step-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
       </div>
       <h3 class="step-title">Filtered to your exact coverage area</h3>
       <p class="step-desc">Set your city, postal code prefixes, and permit types. Only permits that match your criteria land in your digest — no noise, no irrelevant projects.</p>
     </div>
     <div class="step-card reveal reveal-delay-2">
-      <div class="step-number">03</div>
-      <div class="step-icon">
+      <div class="step-number" aria-hidden="true">03</div>
+      <div class="step-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
       </div>
       <h3 class="step-title">Weekly digest lands in your inbox</h3>
@@ -1081,7 +1193,7 @@
 <!-- PRICING -->
 <section class="pricing-section" id="pricing">
   <div class="section-label">
-    <div class="section-label-line"></div>
+    <div class="section-label-line" aria-hidden="true"></div>
     <span>Pricing</span>
   </div>
   <h2 class="section-title">
@@ -1098,23 +1210,23 @@
       <div class="price-divider"></div>
       <ul class="price-features">
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           1 city (Calgary, Edmonton, or Vancouver)
         </li>
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           Up to 3 postal code prefixes
         </li>
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           Weekly Monday morning digest
         </li>
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           All permit types included
         </li>
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           Cancel anytime
         </li>
       </ul>
@@ -1130,23 +1242,23 @@
       <div class="price-divider"></div>
       <ul class="price-features">
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           3 cities (all Canadian markets)
         </li>
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           Unlimited postal code prefixes
         </li>
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           Instant alerts within 1 hour of filing
         </li>
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           Filter by permit type &amp; value
         </li>
         <li>
-          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           CSV export for your team
         </li>
       </ul>
@@ -1159,7 +1271,7 @@
 <section class="waitlist-section" id="waitlist">
   <div class="waitlist-left">
     <div class="section-label">
-      <div class="section-label-line"></div>
+      <div class="section-label-line" aria-hidden="true"></div>
       <span>Early Access</span>
     </div>
     <h2 class="section-title reveal">
@@ -1169,9 +1281,9 @@
       PermitWatch is launching soon. Join the waitlist and get free access during beta — plus a locked-in rate when we go live.
     </p>
     <div class="cities-list reveal">
-      <span class="city-tag"><span class="city-tag-dot"></span>Calgary, AB</span>
-      <span class="city-tag"><span class="city-tag-dot"></span>Edmonton, AB</span>
-      <span class="city-tag"><span class="city-tag-dot"></span>Vancouver, BC</span>
+      <span class="city-tag"><span class="city-tag-dot" aria-hidden="true"></span>Calgary, AB</span>
+      <span class="city-tag"><span class="city-tag-dot" aria-hidden="true"></span>Edmonton, AB</span>
+      <span class="city-tag"><span class="city-tag-dot" aria-hidden="true"></span>Vancouver, BC</span>
       <span class="city-tag" style="opacity:0.4; border-style: dashed;">More coming</span>
     </div>
   </div>
@@ -1222,14 +1334,14 @@
         </div>
       </div>
       <button type="submit" class="btn-submit">
-        Reserve My Spot &nbsp;→
+        Reserve My Spot &nbsp;&rarr;
       </button>
       <p class="form-note">Free during beta &nbsp;·&nbsp; No spam &nbsp;·&nbsp; Unsubscribe anytime</p>
     </form>
 
-    <div class="form-success" id="form-success">
+    <div class="form-success" id="form-success" role="status" aria-live="polite">
       <div class="form-success-icon">
-        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
       <h3>You're on the list.</h3>
       <p>We'll reach out when PermitWatch launches in your city.</p>
@@ -1240,7 +1352,7 @@
 <!-- FOOTER -->
 <footer>
   <a href="#" class="footer-logo">
-    <div class="footer-logo-mark"></div>
+    <div class="footer-logo-mark" aria-hidden="true"></div>
     <span class="footer-logo-text">PermitWatch</span>
   </a>
   <span class="footer-copy">© 2026 PermitWatch. Built in Canada.</span>
@@ -1282,7 +1394,6 @@
   }
 
   const feed = document.getElementById('feed');
-  // Duplicate for seamless looping
   feed.innerHTML = buildRows(permits) + buildRows(permits);
 
   // ─── SCROLL REVEAL ─────────────────────────────────────────────
@@ -1296,6 +1407,24 @@
   }, { threshold: 0.12 });
 
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ─── HAMBURGER MENU ─────────────────────────────────────────────
+  const hamburger = document.getElementById('nav-hamburger');
+  const mobileNav = document.getElementById('nav-mobile');
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = mobileNav.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', isOpen);
+    mobileNav.setAttribute('aria-hidden', !isOpen);
+  });
+
+  mobileNav.querySelectorAll('.nav-mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      mobileNav.setAttribute('aria-hidden', 'true');
+    });
+  });
 
   // ─── FORM SUBMISSION ────────────────────────────────────────────
   const form = document.getElementById('waitlist-form');
@@ -1316,6 +1445,7 @@
       if (res.ok) {
         form.style.display = 'none';
         successEl.style.display = 'block';
+        successEl.querySelector('h3').focus();
       } else {
         btn.textContent = 'Try again';
         btn.disabled = false;
